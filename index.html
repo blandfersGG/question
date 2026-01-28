@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Be My Valentine? 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  font-family:'Poppins',sans-serif;
+  background: linear-gradient(135deg,#ff9a9e,#fad0c4);
+  overflow:hidden;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+/* Floating shapes in background */
+.background-shape {
+  position:absolute;
+  width:80px;
+  height:80px;
+  border-radius:50%;
+  background: rgba(255,255,255,0.2);
+  animation: drift 12s linear infinite;
+}
+@keyframes drift {
+  0% { transform: translate(0,0) scale(0.8); opacity:0.5; }
+  100% { transform: translate(100px,-500px) scale(1.2); opacity:0; }
+}
+
+/* Card styling */
+.card {
+  background: linear-gradient(145deg,#fff5f7,#ffe6f0);
+  border-radius:30px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  padding:40px;
+  text-align:center;
+  max-width:420px;
+  width:90%;
+  position:relative;
+  animation:popIn 1s ease;
+}
+@keyframes popIn { from {transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+
+h1 { color:#ff4d6d; margin-bottom:10px;}
+p { color:#555; margin-bottom:20px; }
+
+/* Buttons */
+.buttons { position:relative; height:80px; }
+button {
+  padding:12px 26px; border:none; border-radius:30px;
+  font-size:1rem; cursor:pointer; transition:all 0.2s;
+}
+#yesBtn { background:#ff4d6d; color:white; margin-right:10px;}
+#yesBtn:hover { 
+  transform:scale(1.1);
+  box-shadow: 0 0 20px #ff7faa;
+  animation:heartbeat 0.8s infinite;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1.1); }
+  50% { transform: scale(1.3); }
+}
+
+#noBtn { background:#ddd; color:#333; position:absolute; cursor:pointer; }
+
+/* Cat GIF for No button */
+.cat { margin-top:20px; display:none; }
+.cat img { width:150px; border-radius:15px; }
+
+/* Floating hearts */
+.hearts span {
+  position:absolute;
+  bottom:-20px;
+  font-size:20px;
+  animation:floatUp 6s linear infinite;
+  opacity:0.7;
+}
+@keyframes floatUp { to { transform: translateY(-110vh); opacity:0; } }
+
+/* Start screen */
+#start-screen h1,
+#start-screen p,
+#start-screen button {
+  opacity: 0;
+  transform: translateY(15px);
+  animation: fadeInUp 1s ease forwards;
+}
+
+#start-screen p {
+  animation-delay: 0.6s;
+}
+
+#start-screen button {
+  animation-delay: 1.2s;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#start-screen {
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,#ffd6e0,#fff0f5);
+  z-index:100; text-align:center;
+}
+#start-screen button {
+  padding:15px 30px; font-size:1.2rem; border:none; border-radius:25px;
+  background:#ff4d6d; color:white; cursor:pointer; margin-top:20px;
+}
+#start-screen h1 { font-size:2.5rem; color:#ff4d6d; margin-bottom:15px; }
+#start-screen p { font-size:1.1rem; color:#555; }
+
+/* Celebration GIF overlay */
+#celebration {
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events:none; z-index:200; display:none;
+}
+#celebration img {
+  width:200px; position:absolute; animation:fadeUp 2s ease-out forwards;
+}
+@keyframes fadeUp {
+  0% { transform: translateY(0) scale(0.8); opacity:1; }
+  100% { transform: translateY(-400px) scale(1.2); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="music/Laufey - Valentine.mp3" loop></audio>
+
+<div id="start-screen">
+  <h1>Hey… 💕</h1>
+  <p>
+    I know today might’ve been a long one.<br>
+    I just wanted to ask you something—no pressure, okay? 💖
+  </p>
+  <button id="startBtn">Start 💌</button>
+</div>
+
+<!-- Card -->
+<div class="card" style="display:none;">
+  <h1>Will you be my Valentine? 💖</h1>
+  <p>I'll promise you that you'll be my Valentine forever. 💖</p>
+  <div class="buttons">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 😢</button>
+  </div>
+  <div class="cat" id="cat">
+    <img src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" alt="Crying cat"/>
+    <p>Why are you like this 😭</p>
+  </div>
+</div>
+
+<div class="hearts"></div>
+<div id="celebration"></div>
+
+<script>
+const startBtn = document.getElementById('startBtn');
+const startScreen = document.getElementById('start-screen');
+const card = document.querySelector('.card');
+const bgMusic = document.getElementById('bgMusic');
+
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const cat = document.getElementById('cat');
+const hearts = document.querySelector('.hearts');
+const celebration = document.getElementById('celebration');
+
+let noClicks = 0;
+
+// Add background shapes for personality
+for(let i=0;i<10;i++){
+  const shape = document.createElement('div');
+  shape.classList.add('background-shape');
+  shape.style.left = Math.random()*100+'vw';
+  shape.style.top = Math.random()*100+'vh';
+  shape.style.width = (50+Math.random()*50)+'px';
+  shape.style.height = shape.style.width;
+  shape.style.animationDuration = (8+Math.random()*6)+'s';
+  document.body.appendChild(shape);
+}
+
+
+// Start button triggers music and shows card
+startBtn.addEventListener('click', () => {
+  bgMusic.play().catch(()=>{});
+  startScreen.style.display = 'none';
+  card.style.display = 'block';
+});
+
+
+// Yes button – show single GIF + celebration hearts
+yesBtn.addEventListener('click', () => {
+  card.innerHTML = `
+    <h1>You said YES?! 💖😭</h1>
+    <p>Date secured. I'll be treating you to a korean barbeque place where there's a variety of meat and seafood to choose from! 🥰💐🍫</p>
+    <img src="gifs/giphy.gif" alt="Celebration GIF" style="width:200px; margin-top:20px; border-radius:15px;">
+  `;
+  // Celebration hearts
+  for(let i=0;i<30;i++){
+    const heart = document.createElement('span');
+    heart.innerText='💖';
+    heart.style.position='absolute';
+    heart.style.left=Math.random()*100+'%';
+    heart.style.animation=`floatUp ${(2+Math.random()*2)}s ease-out forwards`;
+    card.appendChild(heart);
+    setTimeout(()=>heart.remove(),4000);
+  }
+});
+
+// No button dodging
+noBtn.addEventListener('mouseenter', () => {
+  noClicks++;
+  cat.style.display = 'block';
+  const x = Math.random()*260-130;
+  const y = Math.random()*140-70;
+  noBtn.style.transform = `translate(${x}px, ${y}px) rotate(${Math.random()*20-10}deg)`;
+  noBtn.style.opacity = Math.max(0.25, 1 - noClicks*0.12);
+  if(noClicks>4) noBtn.innerText='Wait 😭';
+  if(noClicks>7) noBtn.innerText='Please 🥺';
+});
+
+// Floating hearts in background
+function createHeart() {
+  const heart = document.createElement('span');
+  heart.innerText='💖';
+  heart.style.left=Math.random()*100+'vw';
+  heart.style.animationDuration=(3+Math.random()*3)+'s';
+  hearts.appendChild(heart);
+  setTimeout(()=>heart.remove(),6000);
+}
+setInterval(createHeart,500);
+
+</script>
+</body>
+</html>
